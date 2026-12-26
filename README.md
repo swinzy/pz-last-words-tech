@@ -10,7 +10,7 @@
 
 <h3 align="center">Survivors, we present: LastWordsTech™</h3>
 
-You are going to die. We checked. But why let a lifetime of carpentry go to waste just because you could not outrun a man with one leg? With LastWordsTech™, every customer leaves behind two fine documents, at no extra cost to anyone still breathing.
+You are going to die. We checked. But why let a lifetime of carpentry go to waste just because you could not outrun a man with one leg? LastWordsTech™ is a lifetime subscription service: when your lifetime is over, you leave behind two fine documents. Just tell us your full name, home address, date of birth and social security number, enclose your original passport and driver's licence (guaranteed to be returned within 14 business days), and post us your credit card. That is it, you are subscribed for life, and we will handle the rest. No need to worry about renewals: you can never cancel!
 
 ## What you get
 
@@ -39,6 +39,7 @@ You are going to die. We checked. But why let a lifetime of carpentry go to wast
 - Skills at level 10 cannot go higher. The game's weight rules for Fitness still apply.
 - English and Simplified Chinese.
 - If the customer gets up again, the documents remain in their pockets. Collection is at your own risk.
+- The subscription process is a joke. Please do not send your documents, card or personal details to anyone, least of all us.
 
 Rest in peace. We will handle the rest.\
 *LastWordsTech™. You die. We write.*
