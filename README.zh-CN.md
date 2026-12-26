@@ -1,7 +1,8 @@
-# LastWordsTech™
+# 遗言科技™ | LastWordsTech™
 
 <p align="center">
-  <a href="README.md">English</a>
+  <a href="README.md">English</a> ·
+  <a href="README.uk.md">Українська</a>
 </p>
 
 <p align="center">
