@@ -30,6 +30,7 @@ You are going to die. We checked. But why let a lifetime of carpentry go to wast
 ## What you do not get
 
 - **Your life back.** Please stop asking.
+- **Your natural talent.** By default, only experience earned after you were created counts. Starting skills from your occupation and traits are buried with you.
 - **A second reading.** Every page works once. The book is gone after the last one. The paper was cheap.
 - **A short read about a long life.** The more experienced the author, the thicker the book: 1 to 8 in-game hours.
 - **Fireproof paper.** If you burn, so may your paperwork.
@@ -41,7 +42,7 @@ You are going to die. We checked. But why let a lifetime of carpentry go to wast
 - For Build 42 (42.23.0 or newer). Single player and multiplayer.
 - Multiplayer: the server and every player need the mod.
 - Can be added to an existing save. Previous deaths are not covered.
-- Sandbox options: the XP percentage (default 85, no upper limit, we do not judge) and a reading time multiplier.
+- Sandbox options: the XP percentage (default 85, no upper limit, we do not judge), a reading time multiplier, whether only earned XP counts (default yes), and whether Strength and Fitness are included (default yes).
 - In multiplayer, one sitting lasts 25 real minutes at most.
 - Skills at level 10 cannot go higher. The game's weight rules for Fitness still apply.
 - English and Simplified Chinese.

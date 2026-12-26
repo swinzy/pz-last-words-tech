@@ -237,6 +237,12 @@ local function onDeath(character)
     if isServer() then logDeath(character, certificate) end
 end
 
+-- Fires right after the game has applied the occupation and traits.
+local function onNewGame(player)
+    if player and LastWordsTech.isAuthority() then LastWordsTech.recordStart(player) end
+end
+
+Events.OnNewGame.Add(onNewGame)
 Events.OnPlayerGetDamage.Add(onDamage)
 Events.OnWeaponHitCharacter.Add(onWeaponHit)
 Events.OnCharacterDeath.Add(onDeath)

@@ -3,5 +3,9 @@
     "Sandbox_LastWordsTech_XPPercent": "Autobiography XP Percentage",
     "Sandbox_LastWordsTech_XPPercent_tooltip": "Share of the owner's XP that a reader can reach.",
     "Sandbox_LastWordsTech_ReadingTime": "Reading Time Multiplier",
-    "Sandbox_LastWordsTech_ReadingTime_tooltip": "Higher values make autobiographies take longer to read."
+    "Sandbox_LastWordsTech_ReadingTime_tooltip": "Higher values make autobiographies take longer to read.",
+    "Sandbox_LastWordsTech_EarnedXPOnly": "Earned XP Only",
+    "Sandbox_LastWordsTech_EarnedXPOnly_tooltip": "Leave out the XP the owner started with from their occupation and traits.",
+    "Sandbox_LastWordsTech_PhysicalXP": "Strength and Fitness",
+    "Sandbox_LastWordsTech_PhysicalXP_tooltip": "Autobiographies also pass on Strength and Fitness."
 }

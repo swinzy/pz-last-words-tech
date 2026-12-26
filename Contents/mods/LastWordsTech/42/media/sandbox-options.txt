@@ -19,3 +19,19 @@ option LastWordsTech.ReadingTime
     page = LastWordsTech,
     translation = LastWordsTech_ReadingTime,
 }
+
+option LastWordsTech.EarnedXPOnly
+{
+    type = boolean,
+    default = true,
+    page = LastWordsTech,
+    translation = LastWordsTech_EarnedXPOnly,
+}
+
+option LastWordsTech.PhysicalXP
+{
+    type = boolean,
+    default = true,
+    page = LastWordsTech,
+    translation = LastWordsTech_PhysicalXP,
+}

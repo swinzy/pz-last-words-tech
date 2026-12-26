@@ -44,12 +44,19 @@ MoodleType = { HUNGRY = "hungry", THIRST = "thirst", UNHAPPY = "unhappy", DRUNK 
 ItemBodyLocation = { EYES = "eyes" }
 
 Perks = { None = {} }
-local TOTAL_NORMAL, TOTAL_PASSIVE = 21850, 325000
+local TOTAL_NORMAL, TOTAL_PASSIVE = 32775, 487500
 local function newPerk(id, parent, max)
     local perk = { max = max }
     function perk:getId() return id end
     function perk:getType() return self end
     function perk:getParent() return parent end
+    function perk:getTotalXpForLevel(level)
+        local levels = max == TOTAL_PASSIVE and { 1500, 3000, 6000, 9000, 18000, 30000, 60000, 90000, 120000, 150000 }
+            or { 75, 150, 300, 750, 1500, 3000, 4500, 6000, 7500, 9000 }
+        local total = 0
+        for i = 1, level do total = total + levels[i] end
+        return total
+    end
     return perk
 end
 local category = newPerk("Crafting", Perks.None, TOTAL_NORMAL)
@@ -57,6 +64,18 @@ local woodwork = newPerk("Woodwork", category, TOTAL_NORMAL)
 local cooking = newPerk("Cooking", category, TOTAL_NORMAL)
 local strength = newPerk("Strength", category, TOTAL_PASSIVE)
 PerkFactory = { PerkList = list({ category, woodwork, cooking, strength }) }
+
+local function boosts(map)
+    local result = {}
+    for perk, level in pairs(map) do result[perk] = { intValue = function() return level end } end
+    return { getXpBoosts = function() return result end }
+end
+function transformIntoKahluaTable(map) return map end
+local traitDefinitions = { Handy = boosts({ [woodwork] = 1 }), Strong = boosts({ [strength] = 4 }) }
+CharacterTraitDefinition = { getCharacterTraitDefinition = function(trait) return traitDefinitions[trait] end }
+CharacterProfessionDefinition = { getCharacterProfessionDefinition = function(profession)
+    return profession == "Lumberjack" and boosts({ [strength] = 1, [woodwork] = 2 }) or nil
+end }
 
 local handlers = {}
 Events = setmetatable({}, { __index = function(_, name) return { Add = function(f) handlers[name] = f end } end })
@@ -80,7 +99,9 @@ local function newPlayer(name, xp)
     function p:getInventory() return inventory end
     function p:getUsername() return "user" .. name end
     function p:getPlayerNum() return 0 end
-    function p:getDescriptor() return { getForename = function() return name end, getSurname = function() return "Test" end } end
+    function p:getDescriptor() return { getForename = function() return name end, getSurname = function() return "Test" end,
+        getCharacterProfession = function() return p.profession end } end
+    function p:getCharacterTraits() return { getKnownTraits = function() return list(p.knownTraits or {}) end } end
     function p:getXp() return { getXP = function(_, perk) return p.xp[perk] or 0 end } end
     function p:getNutrition() return { getProteins = function() return p.proteins end } end
     function p:getHoursSurvived() return self.hours end
@@ -188,7 +209,7 @@ end
 -- XP formula
 ---------------------------------------------------------------------------------------------------
 
-local gain = LastWordsTech.getGain
+local function gain(taught, readerXP, percent, base) return LastWordsTech.getGain(taught, readerXP, percent, base or 0) end
 near(gain(10000, 0, 85), 8500, "fresh reader")
 near(gain(10000, 8500, 85), 425, "at the limit")
 near(gain(10000, 17000, 85), 26.65, "twice the limit")
@@ -209,7 +230,7 @@ end
 
 local function newBook(xp) return select(2, die(newPlayer("Owner", xp))) end
 
-local reader = newPlayer("A", { [strength] = 25000 })
+local reader = newPlayer("A", { [strength] = 37500 })
 local book = newBook({ [woodwork] = 10000, [strength] = 100000 })
 check(book.name:find("Owner Test"), "book is named after the owner")
 give(reader, book)
@@ -217,14 +238,14 @@ local done = read(reader, book, 0.99, true)
 check(done and #reader.items == 0 and removed == 1, "a finished book is removed")
 near(reader.xp[woodwork], 8500, "full read")
 check(reader.xp[woodwork] >= 8500, "rounding never misses the limit")
-near(reader.xp[strength], 85000, "Strength")
+near(reader.xp[strength], 37500 + 0.85 * 62500, "Strength")
 check(reader.xp[cooking] == nil, "no XP for a skill the owner did not have")
 check(next(modData.LastWordsTech.books) == nil, "the record of a finished book is deleted")
 
 for _, proteins in ipairs({ 100, -400 }) do
-    reader = newPlayer("A") reader.proteins = proteins
+    reader = newPlayer("A", { [strength] = 37500 }) reader.proteins = proteins
     book = newBook({ [strength] = 100000 }) give(reader, book) read(reader, book, 1, true)
-    near(reader.xp[strength], 85000, "protein does not change the gain")
+    near(reader.xp[strength], 37500 + 0.85 * 62500, "protein does not change the gain")
 end
 
 -- Many breaks give the same total
@@ -296,11 +317,79 @@ near(reader.xp[woodwork], 8500, "single player total")
 server = true
 
 ---------------------------------------------------------------------------------------------------
+-- Starting XP and its sandbox options
+---------------------------------------------------------------------------------------------------
+
+local options = SandboxVars.LastWordsTech
+local function hours(xp, start) return LastWordsTech.getReadingHours(xp, start or {}) end
+-- Creates a character with this XP, lets them earn some, and returns their book.
+local function bookOf(startXP, earned)
+    local p = newPlayer("Owner", startXP)
+    handlers.OnNewGame(p)
+    for perk, xp in pairs(earned or {}) do p.xp[perk] = (p.xp[perk] or 0) + xp end
+    return select(2, die(p))
+end
+local function readAllOf(b, xp)
+    local r = newPlayer("R", xp) give(r, b) read(r, b, 1, true)
+    return r.xp
+end
+
+for _, onServer in ipairs({ true, false }) do
+    server = onServer
+    book = bookOf({ [woodwork] = 1275, [strength] = 487500 })
+    check(LastWordsTech.getRecord(book).hours == 1, "a book that teaches nothing is short")
+    check(next(modData.LastWordsTech.starts) == nil, "the start is forgotten at death")
+    server = true
+    local xp = readAllOf(book, { [strength] = 37500 })
+    check(xp[strength] == 37500 and xp[woodwork] == nil, "starting XP is not passed on")
+end
+
+near(readAllOf(bookOf({ [woodwork] = 1275 }, { [woodwork] = 10000 }))[woodwork], 8500, "only earned XP counts")
+near(readAllOf(bookOf({ [strength] = 217500 }, { [strength] = 10000 }), { [strength] = 37500 })[strength], 46000, "earned on top of a strong start")
+near(readAllOf(bookOf({ [strength] = 4500 }, { [strength] = 43000 }), { [strength] = 37500 })[strength], 46000, "a weak owner only teaches what is above level 5")
+check(readAllOf(bookOf({ [strength] = 37500 }), { [strength] = 1500 })[strength] == 1500, "a weak reader gets nothing from a fresh book")
+near(readAllOf(bookOf({ [strength] = 37500 }, { [strength] = 1000 }), { [strength] = 1500 })[strength], 2350, "a weak reader gets no more than the book teaches")
+
+-- Two characters of the same name: the newer start replaces the old one
+handlers.OnNewGame(newPlayer("Owner", { [woodwork] = 5000 }))
+near(readAllOf(bookOf({}, { [woodwork] = 5000 }))[woodwork], 4250, "a new character has a new start")
+
+-- The client of a multiplayer game records nothing
+client = true
+handlers.OnNewGame(newPlayer("Owner", { [woodwork] = 5000 }))
+client = false
+check(next(modData.LastWordsTech.starts) == nil, "clients record nothing")
+
+-- Characters from before 0.2.0: estimated from occupation and traits
+local veteran = newPlayer("V", { [woodwork] = 10525, [strength] = 77500 })
+veteran.profession, veteran.knownTraits = "Lumberjack", { "Handy", "Strong", "Unknown" }
+local veteranXP = readAllOf(select(2, die(veteran)), { [strength] = 37500 })
+near(veteranXP[woodwork], 8500, "estimated start")
+near(veteranXP[strength], 46000, "Strength start is estimated from the occupation only")
+
+-- Books from before 0.2.0 have no start
+book = bookOf({ [woodwork] = 10000 })
+LastWordsTech.getRecord(book).start = nil
+near(readAllOf(book)[woodwork], 8500, "old books still work")
+
+options.EarnedXPOnly = false
+near(readAllOf(bookOf({ [woodwork] = 10000, [strength] = 100000 }), {})[woodwork], 8500, "all XP counts")
+near(readAllOf(bookOf({ [strength] = 100000 }), { [strength] = 37500 })[strength], 85000, "all Strength XP counts")
+check(hours({ Strength = 37500, Fitness = 37500 }) == 1, "the common start does not make a book longer")
+options.PhysicalXP = false
+local without = readAllOf(bookOf({ [woodwork] = 10000, [strength] = 487500 }), { [strength] = 37500 })
+check(without[strength] == 37500, "Strength can be turned off")
+near(without[woodwork], 8500, "other skills stay on")
+check(hours({ Strength = 487500 }) == 1, "skills that are turned off take no time")
+options.EarnedXPOnly = true
+check(readAllOf(bookOf({}, { [strength] = 487500 }), { [strength] = 37500 })[strength] == 37500, "off also for earned XP")
+options.EarnedXPOnly, options.PhysicalXP = nil, nil
+
+---------------------------------------------------------------------------------------------------
 -- Reading time
 ---------------------------------------------------------------------------------------------------
 
-local hours = LastWordsTech.getReadingHours
-check(hours({ Strength = 25000, Fitness = 25000 }) == 1, "a new character's book is short")
+check(hours({ Strength = 37500, Fitness = 37500 }) == 1, "a new character's book is short")
 near(hours({ Woodwork = 20000 }), 7.07, "20000 XP")
 check(hours({ Woodwork = 20000, Cooking = 20000 }) == 8, "maximum")
 reader = newPlayer("A")

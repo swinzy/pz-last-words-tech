@@ -18,8 +18,9 @@ local BONUS_POWER = 4
 -- Paying in many small steps loses a little to rounding, which could miss a level by a hair.
 local ROUNDING_MARGIN = 0.00001
 
--- Strength and Fitness start at level 5 and need about 15 times the XP of other skills.
-local PASSIVE_START_XP = 25000
+-- Everyone starts with Strength and Fitness at level 5, and they need about 15 times the XP of other skills.
+local PASSIVE_START_LEVEL = 5
+local PASSIVE_START_XP = 37500
 local PASSIVE_SCALE = 15
 local IS_PASSIVE = { Strength = true, Fitness = true }
 
@@ -39,23 +40,35 @@ function LastWordsTech.isAuthority()
     return not isClient()
 end
 
--- XP gained from a whole book for one skill. Below the limit it raises the reader to the limit.
-function LastWordsTech.getGain(ownerXP, readerXP, percent)
-    local limit = ownerXP * percent / 100
-    if limit <= 0 then return 0 end
-    local ratio = limit / math.max(limit, readerXP)
-    local bonus = BONUS_SHARE * limit * ratio ^ BONUS_POWER
-    return math.max(limit - readerXP, bonus) + limit * ROUNDING_MARGIN
+-- What a book teaches of one skill: the owner's XP that counts, and the XP that everyone has and it builds on.
+-- startXP is what the owner was created with, nil in books from before version 0.2.0.
+function LastWordsTech.getTaughtXP(id, ownerXP, startXP)
+    if IS_PASSIVE[id] and not sandboxValue("PhysicalXP", true) then return 0, 0 end
+    if not sandboxValue("EarnedXPOnly", true) then return ownerXP, 0 end
+    local base = IS_PASSIVE[id] and PASSIVE_START_XP or 0
+    return math.max(0, ownerXP - math.max(startXP or 0, base)), base
 end
 
--- Game hours to read a whole book, before the sandbox multiplier.
-function LastWordsTech.getReadingHours(xpByPerk)
+-- XP gained from a whole book for one skill. Below the limit it raises the reader to the limit, but never by more than the
+-- book teaches: a reader who starts below the base does not get the difference for free.
+function LastWordsTech.getGain(taughtXP, readerXP, percent, base)
+    local share = taughtXP * percent / 100
+    if share <= 0 then return 0 end
+    local limit = base + share
+    local ratio = limit / math.max(limit, readerXP)
+    local bonus = BONUS_SHARE * share * ratio ^ BONUS_POWER
+    return math.min(share, math.max(limit - readerXP, bonus)) + limit * ROUNDING_MARGIN
+end
+
+-- Game hours to read a whole book, before the sandbox multiplier. Only what the book teaches counts.
+function LastWordsTech.getReadingHours(xpByPerk, startByPerk)
     local total = 0
     for id, xp in pairs(xpByPerk) do
+        local taught, base = LastWordsTech.getTaughtXP(id, xp, startByPerk[id])
         if IS_PASSIVE[id] then
-            total = total + math.max(0, xp - PASSIVE_START_XP) / PASSIVE_SCALE
+            total = total + math.max(0, taught + base - PASSIVE_START_XP) / PASSIVE_SCALE
         else
-            total = total + xp
+            total = total + taught
         end
     end
     local hours = math.sqrt(total) / READING_XP_DIVISOR
@@ -90,20 +103,71 @@ end
 -- Records, server and single player only
 ---------------------------------------------------------------------------------------------------
 
-local function getRecords()
+local function getTable(name)
     local data = ModData.getOrCreate(MOD_DATA_TAG)
-    data.books = data.books or {}
-    return data.books
+    data[name] = data[name] or {}
+    return data[name]
+end
+
+local function getRecords()
+    return getTable("books")
+end
+
+local function getAllXP(character)
+    local result = {}
+    forEachPerk(function(id, perk)
+        local xp = character:getXp():getXP(perk)
+        if xp > 0 then result[id] = xp end
+    end)
+    return result
+end
+
+-- In single player the username is not set yet when the character is created.
+local function getStartKey(character)
+    local name = LastWordsTech.getCharacterName(character)
+    return isServer() and (tostring(character:getUsername()) .. "|" .. name) or name
+end
+
+-- Remembers the XP a new character has from their occupation and traits.
+function LastWordsTech.recordStart(character)
+    getTable("starts")[getStartKey(character)] = getAllXP(character)
+end
+
+-- For characters created before version 0.2.0. Strength and Fitness traits change with the level during play, so they say
+-- nothing about the start, and only the occupation counts for these two.
+local function estimateStart(character)
+    local levels = { Strength = PASSIVE_START_LEVEL, Fitness = PASSIVE_START_LEVEL }
+    local function add(definition, isTrait)
+        if not definition then return end
+        for perk, boost in pairs(transformIntoKahluaTable(definition:getXpBoosts())) do
+            local id = perk:getId()
+            if not (isTrait and IS_PASSIVE[id]) then levels[id] = (levels[id] or 0) + boost:intValue() end
+        end
+    end
+    add(CharacterProfessionDefinition.getCharacterProfessionDefinition(character:getDescriptor():getCharacterProfession()), false)
+    local traits = character:getCharacterTraits():getKnownTraits()
+    for i = 0, traits:size() - 1 do
+        add(CharacterTraitDefinition.getCharacterTraitDefinition(traits:get(i)), true)
+    end
+    local result = {}
+    forEachPerk(function(id, perk)
+        local level = math.max(0, math.min(10, levels[id] or 0))
+        if level > 0 then result[id] = perk:getTotalXpForLevel(level) end
+    end)
+    return result
+end
+
+local function takeStart(character)
+    local starts, key = getTable("starts"), getStartKey(character)
+    local start = starts[key]
+    starts[key] = nil
+    return start or estimateStart(character)
 end
 
 -- Stores the owner's XP and returns the data for the item.
 function LastWordsTech.createRecord(owner)
-    local record = { xp = {}, progress = 0, readers = {} }
-    forEachPerk(function(id, perk)
-        local xp = owner:getXp():getXP(perk)
-        if xp > 0 then record.xp[id] = xp end
-    end)
-    record.hours = LastWordsTech.getReadingHours(record.xp)
+    local record = { xp = getAllXP(owner), start = takeStart(owner), progress = 0, readers = {} }
+    record.hours = LastWordsTech.getReadingHours(record.xp, record.start)
     local id = getRandomUUID()
     getRecords()[id] = record
     return { id = id, name = LastWordsTech.getCharacterName(owner), hours = record.hours, progress = 0 }
@@ -137,7 +201,8 @@ function LastWordsTech.openBook(record, reader)
     forEachPerk(function(id, perk)
         local ownerXP = record.xp[id]
         if ownerXP then
-            local gain = LastWordsTech.getGain(ownerXP, reader:getXp():getXP(perk), percent)
+            local taught, base = LastWordsTech.getTaughtXP(id, ownerXP, record.start and record.start[id])
+            local gain = LastWordsTech.getGain(taught, reader:getXp():getXP(perk), percent, base)
             if gain > 0 then entry.gains[id] = gain end
         end
     end)
