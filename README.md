@@ -8,6 +8,10 @@
   <img src="preview.png" alt="LastWordsTech™" width="240">
 </p>
 
+<p align="center">
+  <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3863370431"><img src="https://img.shields.io/badge/Steam_Workshop-Subscribe-2a475e?style=for-the-badge" alt="Steam Workshop: Subscribe"></a>
+</p>
+
 <h3 align="center">Survivors, we present: LastWordsTech™</h3>
 
 You are going to die. We checked. But why let a lifetime of carpentry go to waste just because you could not outrun a man with one leg? LastWordsTech™ is a lifetime subscription service: when your lifetime is over, you leave behind two fine documents. Just tell us your full name, home address, date of birth and social security number, enclose your original passport and driver's licence (guaranteed to be returned within 14 business days), and post us your credit card. That is it, you are subscribed for life, and we will handle the rest. No need to worry about renewals: you can never cancel!
@@ -55,4 +59,6 @@ Licence: [MIT](LICENSE).
   `death user="..." name="..." cause=BLOOD_LOSS weapon=- findings=BITES:1,BLEEDING:2 hours=50 kills=7`
 - The books' records are kept in the world's global mod data on the server. Items only hold an ID, so clients cannot change what a book is worth.
 
-Mod ID: `LastWordsTech`
+- [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3863370431)
+- Workshop ID: `3863370431`
+- Mod ID: `LastWordsTech`
