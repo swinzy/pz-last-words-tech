@@ -50,7 +50,7 @@
 安息吧，剩下的交给我们。\
 *LastWordsTech™，您负责死，我们负责写。*
 
-许可证：[MIT](LICENSE)。
+虽然是商业机密，不过经过我们的慎重考虑，我们决定开源本产品，你可以在这里拿到属于你的 LastWordsTech™ 源码：[github.com/swinzy/pz-last-words-tech](https://github.com/swinzy/pz-last-words-tech)。许可证：[MIT](LICENSE)。我们绝对没有被僵尸胁迫。
 
 ---
 

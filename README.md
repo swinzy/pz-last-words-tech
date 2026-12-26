@@ -50,7 +50,7 @@ You are going to die. We checked. But why let a lifetime of carpentry go to wast
 Rest in peace. We will handle the rest.\
 *LastWordsTech™. You die. We write.*
 
-Licence: [MIT](LICENSE).
+It is a trade secret, but after careful consideration, we have decided to make this product open source. Get your very own LastWordsTech™ source code here: [github.com/swinzy/pz-last-words-tech](https://github.com/swinzy/pz-last-words-tech). Licence: [MIT](LICENSE). We have absolutely not been coerced by zombies.
 
 ---
 
