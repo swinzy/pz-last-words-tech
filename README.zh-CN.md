@@ -12,9 +12,9 @@
   <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3863370431"><img src="https://img.shields.io/badge/Steam_%E5%88%9B%E6%84%8F%E5%B7%A5%E5%9D%8A-%E8%AE%A2%E9%98%85-2a475e?style=for-the-badge" alt="Steam 创意工坊: 订阅"></a>
 </p>
 
-**继承已故队友最多 85% 的经验，并查明他们的死因。**
-
 <h3 align="center">各位幸存者，隆重推出：LastWordsTech™</h3>
+
+## 继承已故队友最多 85% 的经验，并查明他们的死因。
 
 您会死的，我们查过了。不过，总不能因为您没跑过一个只剩一条腿的人，就让您一辈子的木工手艺白白浪费吧？LastWordsTech™ 是一项终身订阅服务：等您终了此身，就会留下两份精美文件。您只需要告诉我们您的全名、家庭住址、出生日期和社安号，附上护照和驾照的原件（我们保证 14 个工作日内归还），再把您的信用卡寄给我们，即可终身订阅本服务，剩下的交给我们。无需担心续期，因为您永远无法取消订阅！
 
