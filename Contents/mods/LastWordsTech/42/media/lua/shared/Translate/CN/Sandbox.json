@@ -1,0 +1,7 @@
+{
+    "Sandbox_LastWordsTech": "LastWordsTech",
+    "Sandbox_LastWordsTech_XPPercent": "自传经验百分比",
+    "Sandbox_LastWordsTech_XPPercent_tooltip": "读者最多能达到原主经验的百分之几.",
+    "Sandbox_LastWordsTech_ReadingTime": "阅读时间倍率",
+    "Sandbox_LastWordsTech_ReadingTime_tooltip": "数值越大, 读自传花的时间越长."
+}

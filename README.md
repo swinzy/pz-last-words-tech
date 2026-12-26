@@ -1,7 +1,57 @@
 # LastWordsTech™
 
-A Project Zomboid mod for Build 42. Players leave behind a death certificate, which states the cause of death, and an autobiography, which passes on their experience to whoever reads it.
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-In development. See the [devel](https://github.com/swinzy/pz-last-words-tech/tree/devel) branch.
+<p align="center">
+  <img src="preview.png" alt="LastWordsTech™" width="240">
+</p>
 
-Licence: [MIT](LICENSE)
+<h3 align="center">Survivors, we present: LastWordsTech™</h3>
+
+You are going to die. We checked. But why let a lifetime of carpentry go to waste just because you could not outrun a man with one leg? With LastWordsTech™, every customer leaves behind two fine documents, at no extra cost to anyone still breathing.
+
+## What you get
+
+- **A death certificate.** States the cause of death, other findings, how long you lasted and how many zombies you took with you. Suitable for framing, or for settling arguments.
+- **An autobiography.** You never wrote one? We did. Whoever reads it learns what you knew, page by page.
+- **Generous knowledge transfer.** A reader can reach up to 85% of your experience in every skill. Strength and Fitness too. Yes, you can now get fit by reading.
+- **No useless copies.** Already know more than the late author? You still learn a little something. A very little something.
+- **Bookmarks.** Stop whenever you like and keep what you have learnt. Someone else can read the rest.
+
+## What you do not get
+
+- **Your life back.** Please stop asking.
+- **A second reading.** Every page works once. The book is gone after the last one. The paper was cheap.
+- **A short read about a long life.** The more experienced the author, the thicker the book: 1 to 8 in-game hours.
+- **Fireproof paper.** If you burn, so may your paperwork.
+- **Literacy.** Illiterate customers may enjoy the cover.
+- **A guess.** If we do not know what killed you, the certificate says so. We are a serious company.
+
+## The small print
+
+- For Build 42 (42.23.0 or newer). Single player and multiplayer.
+- Multiplayer: the server and every player need the mod.
+- Can be added to an existing save. Previous deaths are not covered.
+- Sandbox options: the XP percentage (default 85, no upper limit, we do not judge) and a reading time multiplier.
+- In multiplayer, one sitting lasts 25 real minutes at most.
+- Skills at level 10 cannot go higher. The game's weight rules for Fitness still apply.
+- English and Simplified Chinese.
+- If the customer gets up again, the documents remain in their pockets. Collection is at your own risk.
+
+Rest in peace. We will handle the rest.\
+*LastWordsTech™. You die. We write.*
+
+Licence: [MIT](LICENSE).
+
+---
+
+## Development
+
+- `lua tests/run.lua <game media folder>` runs the rules against a stubbed engine.
+- The server writes one line per player death to its `LastWordsTech` log:
+  `death user="..." name="..." cause=BLOOD_LOSS weapon=- findings=BITES:1,BLEEDING:2 hours=50 kills=7`
+- The books' records are kept in the world's global mod data on the server. Items only hold an ID, so clients cannot change what a book is worth.
+
+Mod ID: `LastWordsTech`

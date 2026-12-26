@@ -1,0 +1,7 @@
+{
+    "Sandbox_LastWordsTech": "LastWordsTech",
+    "Sandbox_LastWordsTech_XPPercent": "Autobiography XP Percentage",
+    "Sandbox_LastWordsTech_XPPercent_tooltip": "Share of the owner's XP that a reader can reach.",
+    "Sandbox_LastWordsTech_ReadingTime": "Reading Time Multiplier",
+    "Sandbox_LastWordsTech_ReadingTime_tooltip": "Higher values make autobiographies take longer to read."
+}

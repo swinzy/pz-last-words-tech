@@ -1,0 +1,21 @@
+VERSION = 1,
+
+option LastWordsTech.XPPercent
+{
+    type = integer,
+    min = 0,
+    max = 2147483647,
+    default = 85,
+    page = LastWordsTech,
+    translation = LastWordsTech_XPPercent,
+}
+
+option LastWordsTech.ReadingTime
+{
+    type = double,
+    min = 0.0,
+    max = 1000.0,
+    default = 1.0,
+    page = LastWordsTech,
+    translation = LastWordsTech_ReadingTime,
+}

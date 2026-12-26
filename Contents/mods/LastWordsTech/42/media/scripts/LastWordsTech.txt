@@ -1,0 +1,22 @@
+module Base
+{
+    item LastWordsTechCertificate
+    {
+        DisplayCategory = Literature,
+        ItemType = base:normal,
+        Weight = 0.1,
+        Icon = LastWordsTech_Certificate,
+        StaticModel = SheetOfPaper,
+        WorldStaticModel = SheetOfPaper,
+    }
+
+    item LastWordsTechAutobiography
+    {
+        DisplayCategory = Literature,
+        ItemType = base:normal,
+        Weight = 0.5,
+        Icon = LastWordsTech_Autobiography,
+        StaticModel = Diary1_Open,
+        WorldStaticModel = Diary1,
+    }
+}
