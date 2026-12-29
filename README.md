@@ -54,7 +54,7 @@ Rest in peace. We will handle the rest.\
 
 It is a trade secret, but after careful consideration, we have decided to make this product open source. Get your very own LastWordsTech™ source code here: [github.com/swinzy/pz-last-words-tech](https://github.com/swinzy/pz-last-words-tech). Licence: [MIT](LICENSE), except for the pictures: [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md). We have absolutely not been coerced by zombies.
 
-The handwriting on the death certificate uses the open source font [Great Vibes](https://github.com/googlefonts/great-vibes) by Robert E. Leuschke, under the [SIL Open Font License 1.1](https://openfontlicense.org). Thank you!
+The death certificate uses open source fonts, all under the [SIL Open Font License 1.1](https://openfontlicense.org): [UnifrakturMaguntia](http://unifraktur.sourceforge.net/maguntia.html) by j. 'mach' wust and Peter Wiegel for the heading, [Great Vibes](https://github.com/googlefonts/great-vibes) by Robert E. Leuschke for the handwriting, and [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) by TakWolf for a remark in Chinese. Thank you!
 
 ---
 

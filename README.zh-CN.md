@@ -54,7 +54,7 @@
 
 虽然是商业机密，不过经过我们的慎重考虑，我们决定开源本产品，你可以在这里拿到属于你的 LastWordsTech™ 源码：[github.com/swinzy/pz-last-words-tech](https://github.com/swinzy/pz-last-words-tech)。许可证：[MIT](LICENSE)，图片除外，见 [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md)。我们绝对没有被僵尸胁迫。
 
-死亡证明上的手写字使用了 Robert E. Leuschke 设计的开源字体 [Great Vibes](https://github.com/googlefonts/great-vibes)，许可证：[SIL Open Font License 1.1](https://openfontlicense.org)。感谢作者！
+死亡证明使用了几款开源字体：英文标题是 j. 'mach' wust 和 Peter Wiegel 设计的 [UnifrakturMaguntia](http://unifraktur.sourceforge.net/maguntia.html)，手写字是 Robert E. Leuschke 设计的 [Great Vibes](https://github.com/googlefonts/great-vibes)，一行中文评语用的是 TakWolf 的 [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font)。许可证都是 [SIL Open Font License 1.1](https://openfontlicense.org)。感谢各位作者！
 
 ---
 

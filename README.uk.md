@@ -54,7 +54,7 @@
 
 Це комерційна таємниця, але, ретельно все зваживши, ми вирішили відкрити код цього продукту. Ваш власний вихідний код LastWordsTech™ чекає тут: [github.com/swinzy/pz-last-words-tech](https://github.com/swinzy/pz-last-words-tech). Ліцензія: [MIT](LICENSE), крім зображень: [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md). Зомбі нас до цього аж ніяк не примушували.
 
-Рукописний напис на свідоцтві про смерть зроблено відкритим шрифтом [Great Vibes](https://github.com/googlefonts/great-vibes), автор — Robert E. Leuschke, ліцензія: [SIL Open Font License 1.1](https://openfontlicense.org). Дякуємо!
+У свідоцтві про смерть використано відкриті шрифти, усі за ліцензією [SIL Open Font License 1.1](https://openfontlicense.org): [UnifrakturMaguntia](http://unifraktur.sourceforge.net/maguntia.html) (j. 'mach' wust і Peter Wiegel) для заголовка, [Great Vibes](https://github.com/googlefonts/great-vibes) (Robert E. Leuschke) для рукописного напису та [Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) (TakWolf) для примітки китайською. Дякуємо!
 
 ---
 
