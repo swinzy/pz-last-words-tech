@@ -52,7 +52,9 @@
 Спочивайте з миром. Решту ми беремо на себе.\
 *LastWordsTech™. Ви помираєте. Ми пишемо.*
 
-Це комерційна таємниця, але, ретельно все зваживши, ми вирішили відкрити код цього продукту. Ваш власний вихідний код LastWordsTech™ чекає тут: [github.com/swinzy/pz-last-words-tech](https://github.com/swinzy/pz-last-words-tech). Ліцензія: [MIT](LICENSE). Зомбі нас до цього аж ніяк не примушували.
+Це комерційна таємниця, але, ретельно все зваживши, ми вирішили відкрити код цього продукту. Ваш власний вихідний код LastWordsTech™ чекає тут: [github.com/swinzy/pz-last-words-tech](https://github.com/swinzy/pz-last-words-tech). Ліцензія: [MIT](LICENSE), крім зображень: [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md). Зомбі нас до цього аж ніяк не примушували.
+
+Рукописний напис на свідоцтві про смерть зроблено відкритим шрифтом [Great Vibes](https://github.com/googlefonts/great-vibes), автор — Robert E. Leuschke, ліцензія: [SIL Open Font License 1.1](https://openfontlicense.org). Дякуємо!
 
 ---
 
