@@ -1,7 +1,8 @@
 name=LastWordsTech™
 id=LastWordsTech
 description=Players leave a death certificate and an autobiography behind. The certificate states the cause of death. Reading the autobiography passes on the owner's experience.
+author=Stephen Zhang
 poster=poster.png
 icon=icon.png
-modversion=0.2.0
+modversion=0.3.0
 versionMin=42.23.0

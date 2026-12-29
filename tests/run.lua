@@ -36,6 +36,14 @@ local logs, synced, removed, emulated = {}, 0, 0, nil
 function writeLog(_, line) logs[#logs + 1] = line end
 function syncItemModData() synced = synced + 1 end
 function sendRemoveItemFromContainer() removed = removed + 1 end
+function ZombRand(min, max) return math.random(min, max - 1) end
+local syncedRecipes, notes = 0, {}
+function sendSyncPlayerFields(_, fields) if fields == 1 then syncedRecipes = syncedRecipes + 1 end end
+function sendServerCommand(_, module, command, args)
+    if module == "recipe" and command == "SayText" then for _, name in ipairs(args.names) do notes[#notes + 1] = name end end
+end
+HaloTextHelper = { addGoodText = function(_, text) notes[#notes + 1] = text end }
+function getRecipeDisplayName(name) return name end
 function emulateAnimEvent(_, period) emulated = period end
 
 CharacterTrait = { ILLITERATE = "illiterate", FAST_READER = "fast", SLOW_READER = "slow" }
@@ -48,6 +56,7 @@ local TOTAL_NORMAL, TOTAL_PASSIVE = 32775, 487500
 local function newPerk(id, parent, max)
     local perk = { max = max }
     function perk:getId() return id end
+    function perk:getName() return id end
     function perk:getType() return self end
     function perk:getParent() return parent end
     function perk:getTotalXpForLevel(level)
@@ -63,18 +72,20 @@ local category = newPerk("Crafting", Perks.None, TOTAL_NORMAL)
 local woodwork = newPerk("Woodwork", category, TOTAL_NORMAL)
 local cooking = newPerk("Cooking", category, TOTAL_NORMAL)
 local strength = newPerk("Strength", category, TOTAL_PASSIVE)
-PerkFactory = { PerkList = list({ category, woodwork, cooking, strength }) }
+PerkFactory = { PerkList = list({ category, woodwork, cooking, strength }), getPerkName = function(perk) return perk:getId() end }
 
-local function boosts(map)
+local allRecipes = {}
+function getScriptManager() return { getAllCraftRecipes = function() return list(allRecipes) end } end
+local function boosts(map, granted)
     local result = {}
     for perk, level in pairs(map) do result[perk] = { intValue = function() return level end } end
-    return { getXpBoosts = function() return result end }
+    return { getXpBoosts = function() return result end, getGrantedRecipes = function() return list(granted or {}) end }
 end
 function transformIntoKahluaTable(map) return map end
-local traitDefinitions = { Handy = boosts({ [woodwork] = 1 }), Strong = boosts({ [strength] = 4 }) }
+local traitDefinitions = { Handy = boosts({ [woodwork] = 1 }, { "Granted by trait" }), Strong = boosts({ [strength] = 4 }) }
 CharacterTraitDefinition = { getCharacterTraitDefinition = function(trait) return traitDefinitions[trait] end }
 CharacterProfessionDefinition = { getCharacterProfessionDefinition = function(profession)
-    return profession == "Lumberjack" and boosts({ [strength] = 1, [woodwork] = 2 }) or nil
+    return profession == "Lumberjack" and boosts({ [strength] = 1, [woodwork] = 2 }, { "Granted by job", "Meta" }) or nil
 end }
 
 local handlers = {}
@@ -97,12 +108,22 @@ local function newPlayer(name, xp)
         Remove = function(_, item) for i, v in ipairs(p.items) do if v == item then table.remove(p.items, i) item.container = nil end end end,
     }
     function p:getInventory() return inventory end
+    p.recipes = {}
+    function p:isInventive() return self.inventive or false end
+    function p:getKnownRecipes() return list(p.recipes) end
+    function p:learnRecipe(name)
+        for _, known in ipairs(p.recipes) do if known == name then return false end end
+        p.recipes[#p.recipes + 1] = name
+        return true
+    end
+    function p:getOnlineID() return 1 end
     function p:getUsername() return "user" .. name end
     function p:getPlayerNum() return 0 end
     function p:getDescriptor() return { getForename = function() return name end, getSurname = function() return "Test" end,
         getCharacterProfession = function() return p.profession end } end
     function p:getCharacterTraits() return { getKnownTraits = function() return list(p.knownTraits or {}) end } end
     function p:getXp() return { getXP = function(_, perk) return p.xp[perk] or 0 end } end
+    function p:getPerkLevel(perk) return p.levels and p.levels[perk] or 0 end
     function p:getNutrition() return { getProteins = function() return p.proteins end } end
     function p:getHoursSurvived() return self.hours end
     function p:getZombieKills() return 7 end
@@ -386,6 +407,112 @@ check(readAllOf(bookOf({}, { [strength] = 487500 }), { [strength] = 37500 })[str
 options.EarnedXPOnly, options.PhysicalXP = nil, nil
 
 ---------------------------------------------------------------------------------------------------
+-- Recipes
+---------------------------------------------------------------------------------------------------
+
+local function recipeBook(count)
+    local p = newPlayer("Owner")
+    for i = 1, count do p.recipes[i] = "Recipe" .. i end
+    -- An occupation and a trait can grant the same recipe.
+    if count > 0 then p.recipes[count + 1] = "Recipe1" end
+    return select(2, die(p))
+end
+local function recipesFrom(count, percent, known)
+    options.RecipePercent = percent
+    local r, b = newPlayer("R"), recipeBook(count)
+    r.recipes = known or {}
+    give(r, b) read(r, b, 1, true)
+    return #r.recipes, r.recipes
+end
+-- The certificate promises exactly what the book teaches.
+local function recipesOnCertificate(data)
+    for _, field in ipairs(LastWordsTech.getCertificate(data).fields) do if field[1] == "Recipes" then return field[2] end end
+end
+for _, percent in ipairs({ 0, 25, 50, 100 }) do
+    check(recipesFrom(40, percent) == 40 * percent / 100, percent .. " percent of the recipes")
+end
+check(recipesFrom(1, 100) == 1 and recipesFrom(1, 0) == 0 and recipesFrom(0, 100) == 0, "few recipes")
+local total, picked = 0, {}
+for _ = 1, 2000 do
+    local n, names = recipesFrom(5, 50)
+    check(n == 2 or n == 3, "broken numbers are rounded up or down")
+    total = total + n
+    for _, name in ipairs(names) do picked[name] = (picked[name] or 0) + 1 end
+end
+check(math.abs(total / 2000 - 2.5) < 0.08, "half of the recipes on average: " .. total / 2000)
+for i = 1, 5 do check(math.abs(picked["Recipe" .. i] / 2000 - 0.5) < 0.08, "every recipe has the same chance") end
+notes, syncedRecipes = {}, 0
+check(recipesFrom(2, 100, { "Recipe1" }) == 2 and #notes == 1 and notes[1] == "Recipe2" and syncedRecipes == 1, "only new recipes are announced")
+notes, syncedRecipes = {}, 0
+recipesFrom(10, 0)
+check(#notes == 0 and syncedRecipes == 0, "0 percent does nothing")
+
+-- Recipes of the start are only passed on without the option for earned knowledge
+local function newRecipe(name, meta, any, all)
+    local function skills(levels)
+        local result = {}
+        for perk, level in pairs(levels or {}) do result[#result + 1] = { getPerk = function() return perk end, getLevel = function() return level end } end
+        return result
+    end
+    local anySkills, allSkills = skills(any), skills(all)
+    return {
+        getName = function() return name end, getMetaRecipe = function() return meta end,
+        getAutoLearnAnySkillCount = function() return #anySkills end, getAutoLearnAnySkill = function(_, i) return anySkills[i + 1] end,
+        getAutoLearnAllSkillCount = function() return #allSkills end, getAutoLearnAllSkill = function(_, i) return allSkills[i + 1] end,
+    }
+end
+allRecipes = {
+    newRecipe("Part of meta", "Meta"), newRecipe("Wood 3", nil, { [woodwork] = 3, [cooking] = 9 }), newRecipe("Wood 4", nil, { [woodwork] = 4 }),
+    newRecipe("Both", nil, nil, { [woodwork] = 3, [cooking] = 1 }), newRecipe("Magazine", "Other meta"),
+}
+local everything = { "Granted by job", "Granted by trait", "Meta", "Part of meta", "Wood 3", "Wood 4", "Both", "Magazine" }
+local function earnedFrom(isNew, inventive)
+    local p = newPlayer("Owner")
+    p.profession, p.knownTraits, p.inventive, p.levels = "Lumberjack", { "Handy" }, inventive, { [woodwork] = 3 }
+    if isNew then handlers.OnNewGame(p) end
+    p.recipes, p.levels = { (table.unpack or unpack)(everything) }, { [woodwork] = 9, [cooking] = 9 }
+    local data, b = die(p)
+    check(next(modData.LastWordsTech.startRecipes) == nil, "the starting recipes are forgotten at death")
+    local r = newPlayer("R") give(r, b) read(r, b, 1, true)
+    check(data.book.recipes.known == #everything and (options.EarnedXPOnly == false or data.book.recipes.earned == #r.recipes), "counted for the certificate")
+    table.sort(r.recipes)
+    return table.concat(r.recipes, ", ")
+end
+options.RecipePercent = 100
+for _, isNew in ipairs({ true, false }) do
+    check(earnedFrom(isNew) == "Both, Magazine, Wood 4", "only earned recipes: " .. earnedFrom(isNew))
+    check(earnedFrom(isNew, true) == "Both, Magazine", "inventive characters learn one level earlier: " .. earnedFrom(isNew, true))
+end
+options.EarnedXPOnly = false
+check(select(2, earnedFrom(true):gsub(",", "")) == #everything - 1, "all recipes")
+options.EarnedXPOnly = nil
+allRecipes = {}
+
+-- Two readers share the recipes as they share the pages, whatever the breaks
+options.RecipePercent = 100
+first, second = newPlayer("A"), newPlayer("B")
+book = recipeBook(40) give(first, book)
+read(first, book, 0.25) read(first, book, 1 / 3)
+check(#first.recipes == 20 or #first.recipes == 19, "half of the pages, half of the recipes")
+first:getInventory():Remove(book) give(second, book) read(second, book, 1, true)
+check(#first.recipes + #second.recipes == 40, "every recipe is taught once")
+for _, name in ipairs(first.recipes) do check(second:learnRecipe(name), "not to both") end
+
+-- Single player, and books from before 0.3.0
+server, notes = false, {}
+reader, book = newPlayer("A"), recipeBook(3)
+local record = LastWordsTech.getRecord(book)
+LastWordsTech.pay(record, LastWordsTech.openBook(record, reader), reader, 1)
+check(#reader.recipes == 3 and #notes == 3 and notes[1]:find("LearnedRecipe|Recipe"), "single player")
+server = true
+book = recipeBook(3)
+record = LastWordsTech.getRecord(book)
+record.recipes, record.recipeRounding = nil, nil
+reader = newPlayer("A") give(reader, book)
+check(read(reader, book, 1, true) and #reader.recipes == 0, "old books teach no recipes")
+options.RecipePercent = nil
+
+---------------------------------------------------------------------------------------------------
 -- Reading time
 ---------------------------------------------------------------------------------------------------
 
@@ -396,6 +523,13 @@ reader = newPlayer("A")
 book = newBook({ [woodwork] = 21850, [cooking] = 21850 }) give(reader, book)
 local full = LastWordsTechReadAction:new(reader, book).maxTime
 near(full * 20 / 60000, 8 * 2.4, "real minutes for the longest book")
+local clockSpeed = 0.25
+CompleteFairnessTimeMachine = { getCurrentSpeed = function() return clockSpeed end }
+gameTime.getMinutesPerDay = function() return 60 / clockSpeed end
+check(math.abs(LastWordsTechReadAction:new(reader, book).maxTime - full) < 0.001, "a slowed clock keeps the real reading time")
+clockSpeed = 1
+check(LastWordsTechReadAction:new(reader, book).maxTime == full, "the clock's speed is looked up each time")
+CompleteFairnessTimeMachine = nil
 SandboxVars.LastWordsTech.ReadingTime = 1000
 action = LastWordsTechReadAction:new(reader, book)
 check(action:adjustMaxTime(action.maxTime) * 20 <= 25 * 60000, "one sitting stays under the server's limit")
@@ -456,19 +590,127 @@ check(uuid == before, "zombies leave nothing")
 ---------------------------------------------------------------------------------------------------
 
 ISCollapsableWindowJoypad = ISBaseObject
+ISPanel = ISBaseObject
 ISInventoryPane = { getActualItems = function(items) return items end }
 ISInventoryPaneContextMenu = { addToolTip = function() return {} end }
+UIFont = { Small = 19, Medium = 25, Large = 36 }
+local textManager = {
+    getFontHeight = function(_, font) return font end,
+    MeasureStringX = function(_, font, text) return #text * font * 0.4 end,
+    WrapText = function(self, font, text, width) return self:MeasureStringX(font, text) > width and text .. "\nmore" or text end,
+}
+function getTextManager() return textManager end
+local language = "EN"
+Translator = { getLanguage = function() return { name = function() return language end } end }
+dofile(lua .. "client/LastWordsTech/LastWordsTechCertificate.lua")
 dofile(lua .. "client/LastWordsTech/LastWordsTechUI.lua")
 local certificate = causeOf("WEAPON", function(p)
     p.parts = { newPart({ bullet = true }) }
+    p.levels = { [woodwork] = 3, [strength] = 10 }
     handlers.OnWeaponHitCharacter(newPlayer("K"), p, axe, 2)
 end)
-certificate.name = "<IMAGE:x> Bob"
-local certificateText = LastWordsTech.getCertificateText(certificate)
-for _, expected in ipairs({ "IMAGE:x Bob", "1993%-07%-09 13:30", "DaysHours|2|2", "WEAPON_With|Base.Axe", "BULLETS|1", "0.9> 7 " }) do
-    check(certificateText:find(expected), "certificate shows " .. expected)
+check(certificate.skills.Woodwork == 3 and certificate.skills.Strength == 10, "skill levels are recorded")
+check(certificate.skills.Cooking == nil, "level 0 is not stored")
+certificate.name = "Bob\nTwo"
+local content = LastWordsTech.getCertificate(certificate)
+check(content.name == "Bob Two", "names stay on one line")
+local fieldValues = {}
+for _, field in ipairs(content.fields) do fieldValues[field[1]] = field[2] end
+check(fieldValues.Cause == "IGUI_LastWordsTech_Cause_WEAPON_With|Base.Axe", "cause")
+check(fieldValues.Date == "1993-07-09 13:30", "date")
+check(fieldValues.Survived:find("DaysHours|2|2"), "survived")
+check(fieldValues.Kills == "7", "kills")
+check(content.findings[1]:find("BULLETS|1"), "findings")
+check(fieldValues.Recipes == "0 / 0", "recipes")
+check(#content.groups == 1 and #content.groups[1].skills == 3, "every skill is listed")
+check(content.groups[1].skills[1].level == 3 and content.groups[1].skills[2].level == 0, "levels, also 0")
+
+local function inside(c, message)
+    local ops, width, height = LastWordsTech.layOutCertificate(c)
+    local texts = {}
+    for _, op in ipairs(ops) do
+        check(op.x >= 0 and op.x <= width and op.y >= 0 and op.y <= height, message .. ": inside the paper")
+        if op.texture then
+            local file = assert(io.open(root .. "Contents/mods/LastWordsTech/42/media/ui/LastWordsTech/" .. op.texture .. ".png", "rb"))
+            local b = { file:read(24):byte(17, 24) }
+            file:close()
+            if op.texture == "Seal" or op.texture == "Warranty" or op.texture == "Title" or op.texture == "SurpassedCN" then
+                local w, h = b[3] * 256 + b[4], b[7] * 256 + b[8]
+                check(op.w * h == op.h * w, message .. ": " .. op.texture .. " is not stretched")
+                check(op.x + op.w <= width and op.y + op.h <= height, message .. ": " .. op.texture .. " is not cut off")
+            end
+        end
+        if op.text then texts[op.text] = true end
+    end
+    return texts, width, height
 end
-check(not certificateText:find("<IMAGE"), "names cannot hold rich text commands")
+local shown, withSkills = inside(content, "certificate")
+check(shown.Woodwork and shown["3"] and shown["10"] and shown["IGUI_LastWordsTech_Skills"], "skills are shown")
+for _, case in ipairs({ { 100, true }, { 85, true }, { 50, true }, { 0, true }, { 85, false }, { 33, false } }) do
+    options.RecipePercent, options.EarnedXPOnly = case[1], case[2]
+    for _ = 1, 20 do
+        local p = newPlayer("Owner")
+        handlers.OnNewGame(p)
+        for i = 1, 13 do p.recipes[i] = "Recipe" .. i end
+        local data, b = die(p)
+        for i = 1, 4 do LastWordsTech.getRecord(b).startRecipes["Recipe" .. i] = true end
+        data.book.recipes.earned = 9
+        local r = newPlayer("R") give(r, b)
+        local promised = recipesOnCertificate(data)
+        read(r, b, 1, true)
+        check(promised == #r.recipes .. " / 13", "the certificate promises what the book teaches: " .. promised)
+    end
+end
+options.RecipePercent, options.EarnedXPOnly = nil, nil
+-- The red squares are the levels that a new reader gets from the book.
+local function levelOf(perk, xp)
+    local level = 0
+    while level < 10 and perk:getTotalXpForLevel(level + 1) <= xp do level = level + 1 end
+    return level
+end
+for _, case in ipairs({ { 85, true, true }, { 100, true, true }, { 50, true, false }, { 0, true, true }, { 85, false, true }, { 100, false, true }, { 300, true, true } }) do
+    options.XPPercent, options.EarnedXPOnly, options.PhysicalXP = case[1], case[2], case[3]
+    for i = 1, 60 do
+        local p = newPlayer("Owner")
+        p.xp = { [woodwork] = math.random(0, 3) * 75, [strength] = 37500 }
+        handlers.OnNewGame(p)
+        p.xp = { [woodwork] = p.xp[woodwork] + math.random(0, 32000), [cooking] = i == 1 and 32775 or math.random(0, 1500), [strength] = 37500 + math.random(0, 200000) }
+        p.levels = {}
+        for perk, xp in pairs(p.xp) do p.levels[perk] = levelOf(perk, xp) end
+        local data, b = die(p)
+        local squares = {}
+        for _, group in ipairs(LastWordsTech.getCertificate(data).groups) do
+            for _, skill in ipairs(group.skills) do squares[skill.name] = skill end
+        end
+        local r = newPlayer("R")
+        r.xp = { [strength] = case[2] and 37500 or 0 }
+        give(r, b) read(r, b, 1, true)
+        for _, perk in ipairs({ woodwork, cooking, strength }) do
+            local before = perk == strength and case[2] and 5 or 0
+            local expected = math.min(levelOf(perk, r.xp[perk] or 0), p.levels[perk]) - before
+            local skill = squares[perk:getId()]
+            check(skill.taught == expected, perk:getId() .. ": " .. skill.taught .. " red squares, the reader gets " .. expected)
+            check(skill.level == p.levels[perk], "all squares together are the owner's level")
+        end
+    end
+end
+options.XPPercent, options.EarnedXPOnly, options.PhysicalXP = nil, nil, nil
+for _, percent in ipairs({ 0, 85, 100, 101, 300 }) do
+    options.XPPercent = percent
+    local texts = inside(LastWordsTech.getCertificate(certificate), "certificate at " .. percent)
+    check((texts["IGUI_LastWordsTech_Surpassed"] ~= nil) == (percent > 100), "the remark above 100 percent only")
+end
+language = "CN"
+options.XPPercent = 101
+check(not inside(LastWordsTech.getCertificate(certificate), "Chinese certificate")["IGUI_LastWordsTech_Surpassed"], "the Chinese remark is a picture")
+language = "EN"
+options.XPPercent = nil
+certificate.skills, certificate.book = nil, nil
+local old = LastWordsTech.getCertificate(certificate)
+check(old.groups == nil, "certificates from before 0.3.0 have no skills")
+check(#old.fields == 4, "and no recipes")
+local oldShown, withoutSkills = inside(old, "old certificate")
+check(not oldShown["IGUI_LastWordsTech_Skills"] and withoutSkills <= withSkills, "and no empty list")
 
 reader = newPlayer("A")
 function reader:isAsleep() return false end
@@ -514,6 +756,7 @@ for code in source:match("CAUSE_BY_DAMAGE = (%b{})"):gmatch('"([%u_]+)"') do che
 for code in source:gmatch('add%a*%("([%u_]+)"') do check(texts["IGUI_LastWordsTech_Finding_" .. code], "no text for finding " .. code) end
 
 -- The game's Chinese font lacks many common characters, also ones in the game's own texts, so this is only a report.
+-- The remark is a picture.
 local glyphs, missing, seen = {}, {}, {}
 for id in readAll(media .. "/fonts/CN/1x/zomboidSmallChinese.fnt"):gmatch("char id=(%d+)") do glyphs[tonumber(id)] = true end
 for _, file in ipairs({ "ItemName", "Sandbox", "IG_UI" }) do

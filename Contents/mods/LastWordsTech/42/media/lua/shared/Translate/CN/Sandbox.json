@@ -4,8 +4,10 @@
     "Sandbox_LastWordsTech_XPPercent_tooltip": "读者最多能达到原主经验的百分之几.",
     "Sandbox_LastWordsTech_ReadingTime": "阅读时间倍率",
     "Sandbox_LastWordsTech_ReadingTime_tooltip": "数值越大, 读自传花的时间越长.",
-    "Sandbox_LastWordsTech_EarnedXPOnly": "只算后天经验",
-    "Sandbox_LastWordsTech_EarnedXPOnly_tooltip": "不计入原主因职业和特质自带的经验.",
+    "Sandbox_LastWordsTech_EarnedXPOnly": "只算后天所学",
+    "Sandbox_LastWordsTech_EarnedXPOnly_tooltip": "不计入原主因职业和特质自带的经验和配方.",
     "Sandbox_LastWordsTech_PhysicalXP": "包含体能",
-    "Sandbox_LastWordsTech_PhysicalXP_tooltip": "自传也会传授力量和体格经验."
+    "Sandbox_LastWordsTech_PhysicalXP_tooltip": "自传也会传授力量和体格经验.",
+    "Sandbox_LastWordsTech_RecipePercent": "自传配方百分比",
+    "Sandbox_LastWordsTech_RecipePercent_tooltip": "自传会随机教原主会的百分之几的配方. 0: 不教. 100: 全部."
 }

@@ -165,6 +165,12 @@ function LastWordsTechReadAction:adjustMaxTime(maxTime)
     return maxTime
 end
 
+-- The mod CompleteFairnessTimeMachine slows the clock when few players are online. Reading keeps its normal real time.
+-- Looked up on each call: that mod may load after this one, and its speed changes.
+local function getClockSpeed()
+    return CompleteFairnessTimeMachine and CompleteFairnessTimeMachine.getCurrentSpeed() or 1
+end
+
 function LastWordsTechReadAction:getDuration()
     if self.character:isTimedActionInstant() then return 1 end
     -- The server uses its own record. The client only knows the copy on the item.
@@ -174,7 +180,7 @@ function LastWordsTechReadAction:getDuration()
 
     local gameMinutes = book.hours * 60 * (1 - book.progress) * LastWordsTech.getReadingTimeMultiplier()
     -- The same conversion as in ISReadABook.
-    local time = gameMinutes * getGameTime():getMinutesPerDay() * 2
+    local time = gameMinutes * getGameTime():getMinutesPerDay() * getClockSpeed() * 2
     if self.character:hasTrait(CharacterTrait.FAST_READER) then time = time * 0.7 end
     if self.character:hasTrait(CharacterTrait.SLOW_READER) then time = time * 1.3 end
     local eyeItem = self.character:getWornItems():getItem(ItemBodyLocation.EYES)

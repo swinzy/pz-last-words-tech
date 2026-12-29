@@ -21,8 +21,8 @@ You are going to die. We checked. But why let a lifetime of carpentry go to wast
 
 ## What you get
 
-- **A death certificate.** States the cause of death, other findings, how long you lasted and how many zombies you took with you. Suitable for framing, or for settling arguments.
-- **An autobiography.** You never wrote one? We did. Whoever reads it learns what you knew, page by page.
+- **A death certificate.** States the cause of death, other findings, how long you lasted, how many zombies you took with you, your level in every skill, and how many of your recipes live on, in case anyone doubts it. Suitable for framing, or for settling arguments.
+- **An autobiography.** You never wrote one? We did. Whoever reads it learns what you knew, page by page, including up to 85% of your recipes. Which ones? Surprise.
 - **Generous knowledge transfer.** A reader can reach up to 85% of your experience in every skill. Strength and Fitness too. Yes, you can now get fit by reading.
 - **No useless copies.** Already know more than the late author? You still learn a little something. A very little something.
 - **Bookmarks.** Stop whenever you like and keep what you have learnt. Someone else can read the rest.
@@ -30,7 +30,7 @@ You are going to die. We checked. But why let a lifetime of carpentry go to wast
 ## What you do not get
 
 - **Your life back.** Please stop asking.
-- **Your natural talent.** By default, only experience earned after you were created counts. Starting skills from your occupation and traits are buried with you.
+- **Your natural talent.** By default, only what you learnt after you were created counts. Starting skills and recipes from your occupation and traits are buried with you.
 - **A second reading.** Every page works once. The book is gone after the last one. The paper was cheap.
 - **A short read about a long life.** The more experienced the author, the thicker the book: 1 to 8 in-game hours.
 - **Fireproof paper.** If you burn, so may your paperwork.
@@ -42,7 +42,7 @@ You are going to die. We checked. But why let a lifetime of carpentry go to wast
 - For Build 42 (42.23.0 or newer). Single player and multiplayer.
 - Multiplayer: the server and every player need the mod.
 - Can be added to an existing save. Previous deaths are not covered.
-- Sandbox options: the XP percentage (default 85, no upper limit, we do not judge), a reading time multiplier, whether only earned XP counts (default yes), and whether Strength and Fitness are included (default yes).
+- Sandbox options: the XP percentage (default 85, no upper limit, we do not judge), a reading time multiplier, whether only earned XP and recipes count (default yes), whether Strength and Fitness are included (default yes), and the percentage of your recipes that a book teaches, picked at random (default 85, 0 for none, 100 for all).
 - In multiplayer, one sitting lasts 25 real minutes at most.
 - Skills at level 10 cannot go higher. The game's weight rules for Fitness still apply.
 - English and Simplified Chinese.

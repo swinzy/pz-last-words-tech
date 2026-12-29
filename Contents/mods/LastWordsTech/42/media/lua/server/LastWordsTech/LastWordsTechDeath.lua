@@ -226,10 +226,13 @@ local function onDeath(character)
         cause = cause,
         weapon = weapon,
         findings = getFindings(character, count, cause),
+        skills = LastWordsTech.getSkillLevels(character),
     }
+    local autobiography
+    autobiography, certificate.book = LastWordsTech.createRecord(character)
     -- The body takes over the inventory after this event, and the server sends it to the clients then.
     addItem(character, LastWordsTech.TYPE_CERTIFICATE, name, certificate)
-    addItem(character, LastWordsTech.TYPE_AUTOBIOGRAPHY, name, LastWordsTech.createRecord(character))
+    addItem(character, LastWordsTech.TYPE_AUTOBIOGRAPHY, name, autobiography)
 
     local key = getKey(character)
     damageByPlayer[key] = nil
