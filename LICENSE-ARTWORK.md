@@ -12,6 +12,7 @@ From version 0.3.0 on:
 - `Contents/mods/LastWordsTech/42/poster.png` and `Contents/mods/LastWordsTech/42/icon.png`
 - the item pictures in `Contents/mods/LastWordsTech/42/media/textures/`
 - the pictures of the death certificate in `Contents/mods/LastWordsTech/42/media/ui/LastWordsTech/`
+- the pictures in `docs/images/`
 
 Versions before 0.3.0 were published entirely under the MIT licence. What you got with them stays under it.
 
