@@ -27,6 +27,10 @@ You are going to die. We checked. But why let a lifetime of carpentry go to wast
 - **No useless copies.** Already know more than the late author? You still learn a little something. A very little something.
 - **Bookmarks.** Stop whenever you like and keep what you have learnt. Someone else can read the rest.
 
+<p align="center">
+  <img src="docs/images/death-certificate.png" alt="A death certificate" width="560">
+</p>
+
 ## What you do not get
 
 - **Your life back.** Please stop asking.
